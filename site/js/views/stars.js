@@ -79,10 +79,10 @@ export function renderStars(root, deck) {
     { text: "Step 1. Clustering alone. Ward clustering on every score splits contracts into five groups. With nothing removed, the very low outliers form a group of their own and drag the 2-star cut point far down.", state: { tukey: false, resample: false, guard: false, sample: "deck" } },
     { text: "Step 2. Tukey deletion removes scores beyond 3 IQRs from the quartiles. Stars scores skew low, so the deleted scores are poor performers, and the lower cut points rise sharply.", state: { tukey: true, resample: false, guard: false } },
     { text: "Step 3. Mean resampling clusters ten times on 90% of contracts and averages. Each run's cut points are the dots above the bars; the published cut point is their mean, which is steadier than any one run.", state: { resample: true } },
-    { text: "Step 4. The guardrail caps each cut point at ±5 points from last year. Here the 2-star cut point wants to jump more than 5 points, so it is clamped.", state: { guard: true } },
+    { text: "Step 4. The guardrail caps each cut point at ±5 points from last year. Here the 2-star cut point wants to jump more than 5 points, so it is clamped.", state: { guard: true }, target: "#s-guard" },
     { text: "Step 5. Change the shape of the scores. With a longer low tail and more outliers, the gaps move and so do the cut points, even though no contract's own performance changed.", state: { sample: "custom", shape: 2, outliers: 20, guard: false } },
   ];
-  ctl.append(guide(steps, (st) => set(st, true)));
+  ctl.closest(".block").before(guide(steps, (st) => set(st, true)));
 
   function set(patch, reload = false) {
     s = { ...s, ...patch };

@@ -76,12 +76,12 @@ export function renderTogether(root) {
   ctl.append(cShare, cBase, cImp, cEst, cScore);
   const steps = [
     { text: "Step 1. Start with model states no different from the rest and a +2.5 point model impact. Model contracts' raw scores (blue outline) sit a little to the right of everyone else.", state: { share: 20, baseline: 0, impact: 2.5, est: 2.5 } },
-    { text: "Step 2. Make the model impact large (+6). Kept unadjusted, the model's gains push the upper cut points (4 and 5 stars) up for everyone else; subtracting the estimate takes that out. The lower cut points shift too, because clustering responds to where the gaps fall.", state: { impact: 6, est: 6 } },
+    { text: "Step 2. Make the model impact large (+6). Kept unadjusted, the model's gains push the upper cut points (4 and 5 stars) up for everyone else; subtracting the estimate takes that out. The lower cut points shift too, because clustering responds to where the gaps fall.", state: { impact: 6, est: 6 }, target: "#t-cuts" },
     { text: "Step 3. Now suppose model states already scored 3 points better before the model started. The proposal keeps that difference in the pool, while dropping model contracts takes them out entirely. With this simulated data the differences are small and not all in one direction.", state: { impact: 2.5, est: 2.5, baseline: 3 } },
-    { text: "Step 4. If CMS's estimate is off (here it subtracts 0 when the true impact is +6), the adjusted row matches the unadjusted row: the model's gains flow into everyone else's cut points.", state: { baseline: 0, impact: 6, est: 0 } },
-    { text: "Step 5. With 35% of contracts in model states, the three rows spread further apart, because model contracts are a bigger share of the pool.", state: { share: 35, impact: 6, est: 6 } },
+    { text: "Step 4. If CMS's estimate is off (here it subtracts 0 when the true impact is +6), the adjusted row matches the unadjusted row: the model's gains flow into everyone else's cut points.", state: { baseline: 0, impact: 6, est: 0 }, target: "#t-cuts" },
+    { text: "Step 5. With 35% of contracts in model states, the three rows spread further apart, because model contracts are a bigger share of the pool.", state: { share: 35, impact: 6, est: 6 }, target: "#t-cuts" },
   ];
-  ctl.append(guide(steps, (st) => set(st)));
+  ctl.closest(".block").before(guide(steps, (st) => set(st)));
 
   const tc = $("#t-two-controls");
   const cTwo = slider({ label: "Measure score", min: 50, max: 95, step: 0.5, value: s.score, onChange: (v) => set({ score: v }) });

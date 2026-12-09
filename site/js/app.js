@@ -28,5 +28,9 @@ async function route() {
 }
 
 initTooltip();
+const setNavH = () => document.documentElement.style.setProperty("--nav-h", `${document.querySelector(".nav").offsetHeight}px`);
+setNavH();
+document.fonts?.ready.then(setNavH);
+window.addEventListener("resize", setNavH);
 window.addEventListener("hashchange", route);
 route();

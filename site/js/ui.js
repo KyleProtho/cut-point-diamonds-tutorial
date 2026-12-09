@@ -88,21 +88,52 @@ export function button(label, onClick, { ghost = false, arrow = false } = {}) {
 
 export const ARROW = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
 
-// ---- Guided walk-through: steps of { text, state } applied in order.
+// ---- Guided walk-through: steps of { text, state } applied in order. Rendered as a
+// full-width tinted band above the chart it drives.
+// While a walk-through is running the band pins under the navigation, and each step
+// scrolls its chart (step.target, or the first chart after the band) into view.
 export function guide(steps, apply) {
   let i = -1;
-  const node = h(`<div class="guide"><span class="label">Walk me through it</span>
-    <p class="step" aria-live="polite">Five short steps. Each one sets the controls for you and explains what changed.</p>
-    <div class="nav-row"></div></div>`);
+  const node = h(`<section class="guide" aria-label="Walk-through">
+    <div class="container guide-inner">
+      <div class="guide-head">
+        <span class="label">Walk me through it</span>
+        <div class="guide-progress" aria-hidden="true">${steps.map(() => "<i></i>").join("")}</div>
+        <span class="count small"></span>
+      </div>
+      <p class="step" aria-live="polite">Five short steps. Each one sets the controls below for you and explains what changed. Press Start to begin.</p>
+      <div class="nav-row"></div>
+    </div></section>`);
   const text = node.querySelector(".step"), row = node.querySelector(".nav-row");
-  const count = h(`<span class="count"></span>`);
+  const count = node.querySelector(".count"), bars = [...node.querySelectorAll(".guide-progress i")];
+  count.textContent = `${steps.length} steps`;
+  const back = button("Back", () => go(i - 1), { ghost: true });
+  const close = button("Close", () => { node.classList.remove("active"); i = -1; text.textContent = intro; count.textContent = `${steps.length} steps`; bars.forEach((b) => b.classList.remove("on")); next.firstChild.textContent = "Start"; next.disabled = false; back.disabled = true; close.hidden = true; }, { ghost: true });
+  close.hidden = true;
+  const intro = text.textContent;
+  const scrollTo = (sel) => {
+    const t = sel ? document.querySelector(sel) : node.parentElement.querySelector(".guide ~ .block figure");
+    if (!t) return;
+    const nav = document.querySelector(".nav")?.offsetHeight || 0;
+    const top = t.getBoundingClientRect().top + window.scrollY - nav - node.offsetHeight - 24;
+    window.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const next = button("Start", () => go(i + 1), { arrow: true });
+  back.disabled = true;
   const go = (j) => {
     i = Math.max(0, Math.min(steps.length - 1, j));
     text.textContent = steps[i].text;
-    count.textContent = `${i + 1} of ${steps.length}`;
+    count.textContent = `Step ${i + 1} of ${steps.length}`;
+    bars.forEach((b, k) => b.classList.toggle("on", k <= i));
+    back.disabled = i === 0;
+    next.firstChild.textContent = i === steps.length - 1 ? "Done" : "Next";
+    next.disabled = i === steps.length - 1;
+    node.classList.add("active");
+    close.hidden = false;
     apply(steps[i].state);
+    requestAnimationFrame(() => scrollTo(steps[i].target));
   };
-  row.append(button("Back", () => go(i - 1), { ghost: true }), button("Next", () => go(i + 1), { arrow: true }), count);
+  row.append(back, next, close);
   return node;
 }
 
