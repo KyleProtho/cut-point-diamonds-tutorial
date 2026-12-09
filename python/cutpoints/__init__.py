@@ -13,11 +13,12 @@ Method sources (numbers match the References list in the app):
 from .stars import (tukey_trim, ward_cutpoints, mean_resample_cutpoints, assign_folds,
                     apply_guardrail, star_for, star_pipeline)
 from .diamonds import (diamond_thresholds, diamond_for, overall_diamond, payment_addon)
-from .together import pool_cutpoints
+from .together import estimate_model_impact, pool_cutpoints
 from .simulate import simulate_scores
 
 __all__ = [
     "tukey_trim", "ward_cutpoints", "mean_resample_cutpoints", "assign_folds",
     "apply_guardrail", "star_for", "star_pipeline", "diamond_thresholds", "diamond_for",
     "overall_diamond", "payment_addon", "pool_cutpoints", "simulate_scores",
+    "estimate_model_impact",
 ]

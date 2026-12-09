@@ -229,3 +229,32 @@ export function poolScores(nonModel, modelRaw, estImpact, treatment) {
   if (treatment === "adjusted") return nonModel.concat(modelRaw.map((v) => v - estImpact));
   throw new Error(`unknown treatment ${treatment}`);
 }
+
+// OLS of score on [1, inModel, contract baseline, state baseline] for one measure-year.
+// Returns the inModel coefficient (beta: the estimated average model impact that CMS
+// proposes to subtract) and its classical standard error. Mirrors estimate_model_impact().
+export function estimateModelImpact(score, inModel, contractBase, stateBase) {
+  const n = score.length, k = 4;
+  const XtX = Array.from({ length: k }, () => new Float64Array(k)), Xty = new Float64Array(k);
+  const row = (i) => [1, inModel[i], contractBase[i], stateBase[i]];
+  for (let i = 0; i < n; i++) {
+    const x = row(i);
+    for (let a = 0; a < k; a++) { Xty[a] += x[a] * score[i]; for (let b = 0; b < k; b++) XtX[a][b] += x[a] * x[b]; }
+  }
+  // Gauss-Jordan inverse of X'X (4x4) with partial pivoting.
+  const A = XtX.map((r, i) => [...r, ...Array.from({ length: k }, (_, j) => (i === j ? 1 : 0))]);
+  for (let c = 0; c < k; c++) {
+    let p = c;
+    for (let r = c + 1; r < k; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]];
+    const d = A[c][c];
+    for (let j = 0; j < 2 * k; j++) A[c][j] /= d;
+    for (let r = 0; r < k; r++) if (r !== c) { const f = A[r][c]; for (let j = 0; j < 2 * k; j++) A[r][j] -= f * A[c][j]; }
+  }
+  const inv = A.map((r) => r.slice(k));
+  const coef = inv.map((r) => r.reduce((s, v, j) => s + v * Xty[j], 0));
+  let rss = 0;
+  for (let i = 0; i < n; i++) { const x = row(i); const e = score[i] - x.reduce((s, v, j) => s + v * coef[j], 0); rss += e * e; }
+  const sigma2 = rss / (n - k);
+  return { beta: coef[1], se: Math.sqrt(sigma2 * inv[1][1]), coef };
+}

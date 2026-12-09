@@ -1,10 +1,10 @@
 // View 3: how national Star cut points and Diamond Ratings would interact (from the 2031 Stars).
 import * as M from "../methods.js";
 import { COLORS, makeChart, scale, axisX, axisY, bins, histBars, el, legend, tableView, fmt } from "../charts.js";
-import { h, slider, segmented, guide, readState, writeState, sourcesList, SIM_NOTE } from "../ui.js";
+import { h, slider, toggle, segmented, guide, readState, writeState, sourcesList, SIM_NOTE } from "../ui.js";
 import { SOURCES } from "../sources.js";
 
-const DEFAULTS = { share: 20, impact: 2.5, est: 2.5, baseline: 0, score: 76, seed: 1, view: "adjusted" };
+const DEFAULTS = { share: 20, impact: 2.5, est: 2.5, baseline: 0, score: 76, seed: 1, view: "adjusted", tau: 2.5, het: 0, sel: 0 };
 const TREAT = [
   { value: "drop", label: "Drop model contracts" },
   { value: "unadjusted", label: "Keep, unadjusted" },
@@ -42,6 +42,23 @@ export function renderTogether(root) {
       </div>
       <figure style="margin-top:var(--sp-4)"><div id="t-cuts"></div><figcaption>National cut points under each treatment, with the same random folds. Clustering follows gaps in the scores, not only their average, so cut points do not always move in step with the pool's average.</figcaption></figure>
       <div id="t-read" style="margin-top:var(--sp-3)"></div>
+    </div>
+    <div class="block">
+      <h2>How CMS would estimate the model's impact</h2>
+      <div class="prose">
+        <p>The &ldquo;estimated average impact of the model&rdquo; would come from a regression, run separately for each measure and each year across all contracts, model and non-model [1] [21]:</p>
+        <p class="equation" aria-label="score equals a plus beta times in model plus c times contract baseline plus d times state baseline plus error">score = <i>a</i> + <b>&beta;</b>&middot;(in model) + <i>c</i>&middot;(contract baseline) + <i>d</i>&middot;(state baseline) + error</p>
+        <p><b>&beta;</b> compares model contracts with non-model contracts that started from similar quality. Baselines come from before the model began, and state baselines stay fixed. Each model contract's score minus &beta; then joins the national pool, and Tukey deletion, clustering and the guardrail run as usual [1] [2] [21]. Move the sliders to see what &beta; picks up.</p>
+      </div>
+      <div class="split">
+        <figure><div id="r-scatter"></div><figcaption id="r-cap"></figcaption></figure>
+        <div class="controls" id="r-controls"></div>
+      </div>
+      <div class="stats" id="r-stats"></div>
+      <div class="split" style="margin-top:var(--sp-3)">
+        <div id="r-tables"></div>
+        <div class="prose small" id="r-notes"></div>
+      </div>
     </div>
     <div class="block">
       <h2>The same contract in two systems</h2>
@@ -83,6 +100,12 @@ export function renderTogether(root) {
   ];
   ctl.closest(".block").before(guide(steps, (st) => set(st)));
 
+  const rc = $("#r-controls");
+  const rTau = slider({ label: "True average model impact", min: -2, max: 8, step: 0.5, value: s.tau, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "Hypothetical. What the model actually does to model contracts' scores, on average.", onChange: (v) => set({ tau: v }) });
+  const rHet = slider({ label: "D-SNP vs. general difference in impact", min: 0, max: 6, step: 0.5, value: s.het, format: (v) => `${v} pts`, help: "0 means every model contract gains the same. Higher means D-SNPs gain more than general-enrollment plans, with the same average.", onChange: (v) => set({ het: v }) });
+  const rSel = slider({ label: "Unmeasured edge of model states", min: -3, max: 3, step: 0.5, value: s.sel, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "A difference between model and other states that the baselines don't capture, such as a trend already under way.", onChange: (v) => set({ sel: v }) });
+  rc.append(rTau, rHet, rSel);
+
   const tc = $("#t-two-controls");
   const cTwo = slider({ label: "Measure score", min: 50, max: 95, step: 0.5, value: s.score, onChange: (v) => set({ score: v }) });
   tc.append(cTwo, h(`<p class="small">Uses the proposed (adjusted) national cut points for the Star, and linear 0.1 steps between model-state clustered cut points for the Diamond. The step placement is an <span class="tag assumption">Assumption</span>.</p>`));
@@ -90,11 +113,84 @@ export function renderTogether(root) {
   function set(patch) {
     s = { ...s, ...patch };
     cShare.set(s.share); cBase.set(s.baseline); cImp.set(s.impact); cEst.set(s.est); cScore.set(s.score); cTwo.set(s.score);
+    rTau.set(s.tau); rHet.set(s.het); rSel.set(s.sel);
     writeState("together", s, DEFAULTS);
     draw();
   }
 
+  // ---- regression demo: 500 simulated contracts in 40 states, 12 of them model states.
+  const reg = (() => {
+    const rng = M.makeRng(2029);
+    const nS = 40, n = 500;
+    const sEff = Array.from({ length: nS }, () => rng.normal(0, 2.5));
+    const rows = Array.from({ length: n }, () => {
+      const st = Math.floor(rng.uniform() * nS);
+      return { st, model: st < 12 ? 1 : 0, dsnp: rng.uniform() < 0.3 ? 1 : 0, cb: Math.min(98, 92 + sEff[st] - rng.gamma(3, 4)), eps: rng.normal(0, 2) };
+    });
+    const sb = Array.from({ length: nS }, (_, j) => { const v = rows.filter((r) => r.st === j).map((r) => r.cb); return v.length ? M.mean(v) : 80; });
+    rows.forEach((r) => { r.sb = sb[r.st]; });
+    return rows;
+  })();
+
+  function drawRegression() {
+    const share = M.mean(reg.filter((r) => r.model).map((r) => r.dsnp));
+    const eff = (r) => (r.model ? s.tau + s.het * (r.dsnp - share) : 0); // true impact per contract
+    const y = reg.map((r) => Math.min(100, 1 + 0.9 * r.cb + 0.1 * r.sb + eff(r) + s.sel * r.model + r.eps));
+    const fit = M.estimateModelImpact(y, reg.map((r) => r.model), reg.map((r) => r.cb), reg.map((r) => r.sb));
+    const b = fit.beta, lo = b - 1.96 * fit.se, hi = b + 1.96 * fit.se;
+    const [a, , c, d] = fit.coef;
+    const sbMean = M.mean(reg.map((r) => r.sb));
+
+    // scatter: current score vs contract baseline, with the two fitted lines
+    const host = $("#r-scatter");
+    const ch = makeChart(host, { height: 380, margin: { t: 20, r: 16, b: 48, l: 44 }, label: "Current score by contract baseline, model and non-model contracts" });
+    const x = scale(55, 95, 0, ch.w), yS = scale(50, 100, ch.h, 0);
+    axisY(ch, yS, { label: "Score this year", ticks: 5 });
+    axisX(ch, x, { label: "Contract baseline (before the model)" });
+    reg.forEach((r, i) => { if (r.cb < 55) return; el("circle", { cx: x(r.cb), cy: yS(Math.max(50, y[i])), r: r.model ? 3.2 : 2.6, fill: r.model ? COLORS.diamonds : COLORS.stars, "fill-opacity": r.model ? 0.85 : 0.45, "data-tip": `${r.model ? "Model" : "Non-model"} contract${r.model ? (r.dsnp ? ", D-SNP" : ", general") : ""}: baseline ${fmt(r.cb)}, this year ${fmt(y[i])}${r.model ? `, enters pool at ${fmt(y[i] - b)}` : ""}` }, ch.g); });
+    const line = (off, color, dash) => el("line", { x1: x(55), x2: x(95), y1: yS(a + off + c * 55 + d * sbMean), y2: yS(a + off + c * 95 + d * sbMean), stroke: color, "stroke-width": 2, "stroke-dasharray": dash }, ch.g);
+    line(0, COLORS.stars); line(b, COLORS.diamonds);
+    const xb = 90, y0 = a + c * xb + d * sbMean;
+    el("line", { x1: x(xb), x2: x(xb), y1: yS(y0), y2: yS(y0 + b), stroke: COLORS.ink, "stroke-width": 1.5 }, ch.g);
+    el("text", { x: x(xb) + 8, y: (yS(y0) + yS(y0 + b)) / 2 + 4, class: "value" }, ch.g, `\u03b2 = ${b >= 0 ? "+" : ""}${fmt(b, 2)}`);
+    host.querySelector(".legend")?.remove();
+    legend(host, [{ color: COLORS.stars, label: "Non-model contract" }, { color: COLORS.diamonds, label: "Model contract" }, { color: COLORS.ink, label: "Gap between fitted lines = \u03b2", line: true }]);
+    $("#r-cap").textContent = `500 simulated contracts in 40 states; 12 states are in the model (${reg.filter((r) => r.model).length} contracts). Lines are the fitted regression at the average state baseline. Hover a dot to see where a model contract would enter the pool.`;
+
+    const bias = b - s.tau;
+    $("#r-stats").innerHTML = `
+      <div class="stat"><span class="label">Estimated <span style="text-transform:none">&beta;</span></span><span class="num">${b >= 0 ? "+" : ""}${fmt(b, 2)}</span><span class="small">95% interval ${fmt(lo, 2)} to ${fmt(hi, 2)}</span></div>
+      <div class="stat"><span class="label">True average impact</span><span class="num">${s.tau >= 0 ? "+" : ""}${fmt(s.tau, 1)}</span><span class="small">set by the slider (hypothetical)</span></div>
+      <div class="stat"><span class="label"><span style="text-transform:none">&beta;</span> minus true impact</span><span class="num">${bias >= 0 ? "+" : ""}${fmt(bias, 2)}</span><span class="small">${Math.abs(bias) < 1.96 * fit.se ? "within sampling noise" : "mostly the unmeasured state difference"}</span></div>`;
+
+    // by plan type, and the effect on national cut points
+    const groups = [["General enrollment", 0], ["D-SNP", 1]].map(([lab, g]) => {
+      const t = s.tau + s.het * (g - share);
+      return `<tr><td>${lab}</td><td>${t >= 0 ? "+" : ""}${fmt(t, 2)}</td><td>${b >= 0 ? "+" : ""}${fmt(b, 2)}</td><td>${b - t >= 0 ? "+" : ""}${fmt(b - t, 2)}</td></tr>`;
+    }).join("");
+    const nm = y.filter((_, i) => !reg[i].model), mdl = reg.map((r, i) => [r, y[i]]).filter(([r]) => r.model);
+    const pools = [
+      ["Model contracts kept unadjusted", nm.concat(mdl.map(([, v]) => v))],
+      ["Minus estimated \u03b2 (proposed)", nm.concat(mdl.map(([, v]) => v - b))],
+      ["Minus each contract's true impact (not knowable in practice)", nm.concat(mdl.map(([r, v]) => v - eff(r)))],
+    ].map(([lab, pool]) => [lab, M.starPipeline(pool, { rng: M.makeRng(9) }).cuts]);
+    $("#r-tables").innerHTML = `
+      <table class="readout"><caption class="sr-only">Impact by plan type</caption>
+        <thead><tr><th>Model plans</th><th>True impact</th><th>Subtracted</th><th>Over (+) / under (&minus;)</th></tr></thead><tbody>${groups}</tbody></table>
+      <table class="readout" style="margin-top:var(--sp-3)"><caption class="sr-only">National cut points under each adjustment</caption>
+        <thead><tr><th>National pool</th><th>2&#9733;</th><th>3&#9733;</th><th>4&#9733;</th><th>5&#9733;</th></tr></thead>
+        <tbody>${pools.map(([lab, cuts], i) => `<tr class="${i === 1 ? "" : "muted"}"><td>${lab}</td>${cuts.map((v) => `<td>${fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <p class="small" style="margin-top:.6rem">Cut points use the full pipeline (Tukey, resampling, clustering) with the same folds. Shifts of a few tenths can come from clustering alone, which responds to gaps in the scores.</p>`;
+    $("#r-notes").innerHTML = `
+      <p><b>Worked example.</b> With &beta; at ${fmt(b, 2)}, a model contract that scored 82 enters the national pool at ${fmt(82 - b, 2)}.</p>
+      <p><b>&beta; is one average.</b> If the model helps some plan types more than others, one number over-adjusts some contracts and under-adjusts others (first table).</p>
+      <p><b>Which states are in the model.</b> CMS would choose the states. Differences between model and other states that the baselines don't capture end up in &beta; along with the model's own effect.</p>
+      <p><b>Reproducing it.</b> Plans would need CMS's specification, coefficients and baselines to recompute the adjustment; the proposed rule does not commit to publishing them [1] [24].</p>
+      <p><span class="tag">Simulated</span>Contracts, states and effects are simulated; the regression form follows the proposed rule.</p>`;
+  }
+
   function draw() {
+    drawRegression();
     const rng = M.makeRng(100 + s.seed);
     const nTotal = 500, nModel = Math.round((nTotal * s.share) / 100);
     const nonModel = M.simulateScores(rng, { n: nTotal - nModel - 4, nOutliers: 4 });

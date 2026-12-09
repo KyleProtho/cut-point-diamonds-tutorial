@@ -56,3 +56,10 @@ test("star and diamond lookups", () => {
   assert.equal(M.diamondFor(51, t), 1.1);
   assert.equal(M.diamondFor(90, t), 5.0);
 });
+
+test("model impact regression matches python", () => {
+  const r = fx.regression;
+  const out = M.estimateModelImpact(r.score, r.in_model, r.contract_base, r.state_base);
+  assert.ok(Math.abs(out.beta - r.expected.beta) < 1e-6, `beta ${out.beta} vs ${r.expected.beta}`);
+  assert.ok(Math.abs(out.se - r.expected.se) < 1e-6, `se ${out.se} vs ${r.expected.se}`);
+});
