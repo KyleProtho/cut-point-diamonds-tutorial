@@ -32,7 +32,7 @@ export function renderDiamonds(root) {
     <span class="label">View 2 &middot; Proposed, not final</span>
     <h1>How Diamond Ratings would work</h1>
     <p class="lead prose">The proposed ADVaNCE MA model would re-rate the same quality measures for a new unit, the parent organization in one state, on a finer 0.1-step scale, and tie payment to a plan's rank within its state.</p>
-    <div class="notice prose">${PROPOSED} CMS-4214-P2, published Nov 25, 2026; comments due Jan 19, 2027; final rule expected spring 2027. A mandatory CMS Innovation Center model in 12 states (to be named in the final rule), performance years 2029&ndash;2038, first Diamond Ratings in Oct 2030, payment effects from 2032 [1] [3] [4].<br>${SIM_NOTE}</div>
+    <div class="notice prose">${PROPOSED} CMS-4214-P2, published Nov 25, 2026; comments due Jan 19, 2027; final rule expected spring 2027. A mandatory CMS Innovation Center model in 12 states chosen by stratified random sampling and named in the final rule, performance years 2029&ndash;2038, first Diamond Ratings in Oct 2030, payment effects from 2032 [1] [3] [4] [25].<br>${SIM_NOTE}</div>
   </section>
   <section class="container">
     <div class="block" style="margin-top:0">
@@ -67,7 +67,7 @@ export function renderDiamonds(root) {
     </div>
     <div class="block">
       <h2>Sources for this view</h2>
-      ${sourcesList([1, 2, 3, 4, 15, 16, 17, 18, 21, 22], SOURCES)}
+      ${sourcesList([1, 2, 3, 4, 15, 16, 17, 18, 21, 22, 25], SOURCES)}
     </div>
   </section>`;
   const $ = (id) => root.querySelector(id);

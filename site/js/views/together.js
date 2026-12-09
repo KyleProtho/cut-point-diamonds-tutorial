@@ -79,14 +79,14 @@ export function renderTogether(root) {
     </div>
     <div class="block">
       <h2>Sources for this view</h2>
-      ${sourcesList([1, 2, 3, 4, 8, 15, 19, 20, 21, 24], SOURCES)}
+      ${sourcesList([1, 2, 3, 4, 8, 15, 19, 20, 21, 24, 25], SOURCES)}
     </div>
   </section>`;
   const $ = (id) => root.querySelector(id);
 
   const ctl = $("#t-controls");
   const cShare = slider({ label: "Contracts in model states", min: 5, max: 40, step: 1, value: s.share, format: (v) => `${v}%`, onChange: (v) => set({ share: v }) });
-  const cBase = slider({ label: "Model states' baseline vs. others", min: -4, max: 4, step: 0.5, value: s.baseline, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "How much better or worse model-state contracts score before the model starts.", onChange: (v) => set({ baseline: v }) });
+  const cBase = slider({ label: "Model states' baseline vs. others", min: -4, max: 4, step: 0.5, value: s.baseline, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "How much better or worse contracts in the drawn states score before the model starts, by chance.", onChange: (v) => set({ baseline: v }) });
   const cImp = slider({ label: "True model impact", min: -2, max: 8, step: 0.5, value: s.impact, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "Hypothetical. The deck used +2.5.", onChange: (v) => set({ impact: v }) });
   const cEst = slider({ label: "CMS's estimated impact", min: -2, max: 8, step: 0.5, value: s.est, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "What gets subtracted. Set it away from the true impact to see estimation error.", onChange: (v) => set({ est: v }) });
   const cScore = slider({ label: "A non-model contract's score", min: 50, max: 95, step: 0.5, value: s.score, onChange: (v) => set({ score: v }) });
@@ -94,7 +94,7 @@ export function renderTogether(root) {
   const steps = [
     { text: "Step 1. Start with model states no different from the rest and a +2.5 point model impact. Model contracts' raw scores (blue outline) sit a little to the right of everyone else.", state: { share: 20, baseline: 0, impact: 2.5, est: 2.5 } },
     { text: "Step 2. Make the model impact large (+6). Kept unadjusted, the model's gains push the upper cut points (4 and 5 stars) up for everyone else; subtracting the estimate takes that out. The lower cut points shift too, because clustering responds to where the gaps fall.", state: { impact: 6, est: 6 }, target: "#t-cuts" },
-    { text: "Step 3. Now suppose model states already scored 3 points better before the model started. The proposal keeps that difference in the pool, while dropping model contracts takes them out entirely. With this simulated data the differences are small and not all in one direction.", state: { impact: 2.5, est: 2.5, baseline: 3 } },
+    { text: "Step 3. Now suppose the 12 states drawn for the model happen to have scored 3 points better before the model started. The proposal keeps that difference in the pool, while dropping model contracts takes them out entirely. With this simulated data the differences are small and not all in one direction.", state: { impact: 2.5, est: 2.5, baseline: 3 } },
     { text: "Step 4. If CMS's estimate is off (here it subtracts 0 when the true impact is +6), the adjusted row matches the unadjusted row: the model's gains flow into everyone else's cut points.", state: { baseline: 0, impact: 6, est: 0 }, target: "#t-cuts" },
     { text: "Step 5. With 35% of contracts in model states, the three rows spread further apart, because model contracts are a bigger share of the pool.", state: { share: 35, impact: 6, est: 6 }, target: "#t-cuts" },
   ];
@@ -103,7 +103,7 @@ export function renderTogether(root) {
   const rc = $("#r-controls");
   const rTau = slider({ label: "True average model impact", min: -2, max: 8, step: 0.5, value: s.tau, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "Hypothetical. What the model actually does to model contracts' scores, on average.", onChange: (v) => set({ tau: v }) });
   const rHet = slider({ label: "D-SNP vs. general difference in impact", min: 0, max: 6, step: 0.5, value: s.het, format: (v) => `${v} pts`, help: "0 means every model contract gains the same. Higher means D-SNPs gain more than general-enrollment plans, with the same average.", onChange: (v) => set({ het: v }) });
-  const rSel = slider({ label: "Unmeasured edge of model states", min: -3, max: 3, step: 0.5, value: s.sel, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "A difference between model and other states that the baselines don't capture, such as a trend already under way.", onChange: (v) => set({ sel: v }) });
+  const rSel = slider({ label: "Chance imbalance in the 12-state draw", min: -3, max: 3, step: 0.5, value: s.sel, format: (v) => `${v > 0 ? "+" : ""}${v} pts`, help: "States would be drawn at random, but 12 states can still differ by chance from the rest in ways the baselines only partly capture, such as a trend already under way.", onChange: (v) => set({ sel: v }) });
   rc.append(rTau, rHet, rSel);
 
   const tc = $("#t-two-controls");
@@ -161,7 +161,7 @@ export function renderTogether(root) {
     $("#r-stats").innerHTML = `
       <div class="stat"><span class="label">Estimated <span style="text-transform:none">&beta;</span></span><span class="num">${b >= 0 ? "+" : ""}${fmt(b, 2)}</span><span class="small">95% interval ${fmt(lo, 2)} to ${fmt(hi, 2)}</span></div>
       <div class="stat"><span class="label">True average impact</span><span class="num">${s.tau >= 0 ? "+" : ""}${fmt(s.tau, 1)}</span><span class="small">set by the slider (hypothetical)</span></div>
-      <div class="stat"><span class="label"><span style="text-transform:none">&beta;</span> minus true impact</span><span class="num">${bias >= 0 ? "+" : ""}${fmt(bias, 2)}</span><span class="small">${Math.abs(bias) < 1.96 * fit.se ? "within sampling noise" : "mostly the unmeasured state difference"}</span></div>`;
+      <div class="stat"><span class="label"><span style="text-transform:none">&beta;</span> minus true impact</span><span class="num">${bias >= 0 ? "+" : ""}${fmt(bias, 2)}</span><span class="small">${Math.abs(bias) < 1.96 * fit.se ? "within sampling noise" : "mostly the chance imbalance between model and other states"}</span></div>`;
 
     // by plan type, and the effect on national cut points
     const groups = [["General enrollment", 0], ["D-SNP", 1]].map(([lab, g]) => {
@@ -184,7 +184,7 @@ export function renderTogether(root) {
     $("#r-notes").innerHTML = `
       <p><b>Worked example.</b> With &beta; at ${fmt(b, 2)}, a model contract that scored 82 enters the national pool at ${fmt(82 - b, 2)}.</p>
       <p><b>&beta; is one average.</b> If the model helps some plan types more than others, one number over-adjusts some contracts and under-adjusts others (first table).</p>
-      <p><b>Which states are in the model.</b> CMS would choose the states. Differences between model and other states that the baselines don't capture end up in &beta; along with the model's own effect.</p>
+      <p><b>A random draw of 12 states.</b> CMS proposes to pick the model states by stratified random sampling [1] [25]. Random selection removes systematic bias in which states are picked, but with only 12 states the draw can still differ by chance from the rest of the country. Contract and state baselines absorb part of that difference; whatever they miss ends up in &beta; along with the model's own effect.</p>
       <p><b>Reproducing it.</b> Plans would need CMS's specification, coefficients and baselines to recompute the adjustment; the proposed rule does not commit to publishing them [1] [24].</p>
       <p><span class="tag">Simulated</span>Contracts, states and effects are simulated; the regression form follows the proposed rule.</p>`;
   }

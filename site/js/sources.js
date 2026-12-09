@@ -23,5 +23,6 @@ export const SOURCES = {
  "21": "<a href=\"https://thefederalregister.org/documents/2026-23960/medicare-program-contract-year-2028-policy-and-technical-changes-to-the-medicare-advantage-program-medicare-prescription\" target=\"_blank\" rel=\"noopener\">CMS-4214-P2 full-text mirror, thefederalregister.org</a>",
  "22": "<a href=\"https://blog.medisolv.com/articles/2030-medicare-advantage-star-ratings-cms-proposed-rule\" target=\"_blank\" rel=\"noopener\">Medisolv, \"2030 Medicare Advantage Star Ratings: CMS proposed rule\"</a>",
  "23": "<a href=\"https://www.risehealth.org/insights-articles/article/star-ratings-and-tukey-s-disappearing-act/\" target=\"_blank\" rel=\"noopener\">Rise Health, \"Star Ratings and Tukey's disappearing act\"</a>",
- "24": "<a href=\"https://www.risehealth.org/insights-articles/article/cy2028-second-proposed-rule-star-ratings-advance-ma/\" target=\"_blank\" rel=\"noopener\">Rise Health, \"CY2028 second proposed rule: Star Ratings and ADVaNCE MA\"</a>"
+ "24": "<a href=\"https://www.risehealth.org/insights-articles/article/cy2028-second-proposed-rule-star-ratings-advance-ma/\" target=\"_blank\" rel=\"noopener\">Rise Health, \"CY2028 second proposed rule: Star Ratings and ADVaNCE MA\"</a>",
+ "25": "<a href=\"https://www.hklaw.com/en/insights/publications/2026/11/cms-proposes-sweeping-medicare-advantage\" target=\"_blank\" rel=\"noopener\">Holland &amp; Knight, \"CMS Proposes Sweeping MA and Part D Reforms for CY 2028, Including Mandatory MA Model\" (states identified through stratified random sampling)</a>"
 };
