@@ -101,10 +101,10 @@ export function renderDiamonds(root) {
     { text: "Step 1. Whole stars versus 0.1 Diamonds for one measure. The plum steps are Star-style whole ratings from the four clustered cut points; the blue steps add nine thresholds inside each band.", state: { method: "linear", carry: true, pool: "pooled", score: 80 } },
     { text: "Step 2. The rule doesn't say how the 0.1 steps are placed. Switch to equal-width steps: the whole-Diamond points no longer line up with the clustered cut points, and the same score can land several tenths higher or lower.", state: { method: "equal-width" } },
     { text: "Step 3. Clustering one state at a time uses about 30 units instead of about 400, so the thresholds jump around from state to state. Pooling across the 12 states is steadier.", state: { method: "linear", pool: "state", state: 3 } },
-    { text: "Step 4. The overall Diamond rescales each measure on the cohort's min and max. Add one extreme unit and every other unit's measure-1 score is squeezed upward, shifting composites and some ratings.", state: { pool: "pooled", extreme: true } },
-    { text: "Step 5. Payment follows rank in the state. Org A at 3.6 gets a partial add-on that a 3.5-star plan wouldn't get today, but the lowest org in a state gets 0 however good it is.", state: { extreme: false, orgs: 5, orgA: 3.6 } },
+    { text: "Step 4. The overall Diamond rescales each measure on the cohort's min and max. Add one extreme unit and every other unit's measure-1 score is squeezed upward, shifting composites and some ratings.", state: { pool: "pooled", extreme: true }, target: "#d-overall" },
+    { text: "Step 5. Payment follows rank in the state. Org A at 3.6 gets a partial add-on that a 3.5-star plan wouldn't get today, but the lowest org in a state gets 0 however good it is.", state: { extreme: false, orgs: 5, orgA: 3.6 }, target: "#d-pay" },
   ];
-  sc.append(guide(steps, (st) => set(st)));
+  sc.closest(".block").before(guide(steps, (st) => set(st)));
 
   function set(patch) {
     s = { ...s, ...patch };

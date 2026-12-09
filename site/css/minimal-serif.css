@@ -29,6 +29,7 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }
 body {
   margin: 0; background: var(--bg); color: var(--ink-mid);
   font: 400 clamp(1rem, 1.1vw, 1.125rem)/1.75 var(--sans);
@@ -134,11 +135,22 @@ details.table-view { margin-top: var(--sp-2); }
 details.table-view summary { cursor: pointer; font: 500 .75rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mid); }
 details.table-view[open] summary { margin-bottom: var(--sp-2); }
 
-/* Guided walk-through */
-.guide { border-top: var(--hairline) solid var(--ink); padding-top: var(--sp-2); margin-top: var(--sp-3); }
-.guide .step { font-size: .9375rem; color: var(--ink); min-height: 4.5em; }
+/* Guided walk-through: a full-bleed band in --bg-offset (the one tinted section per page) */
+.guide { background: var(--bg-offset); border-top: var(--hairline) solid var(--rule); border-bottom: var(--hairline) solid var(--rule);
+  width: 100vw; margin: var(--sp-4) calc(50% - 50vw); padding: var(--sp-4) 0; }
+.guide.active { position: sticky; top: calc(var(--nav-h, 56px) - 1px); z-index: 9; padding: var(--sp-2) 0; }
+.guide.active .step { min-height: 3em; font-size: clamp(1.1rem, 1.6vw, 1.35rem); }
+.guide-inner { display: grid; grid-template-columns: minmax(10rem, 1fr) 3fr auto; gap: var(--sp-4); align-items: center; }
+.guide-head { display: grid; gap: .6rem; align-content: start; }
+.guide-progress { display: flex; gap: 4px; }
+.guide-progress i { flex: 1; height: 2px; background: var(--rule); transition: background .35s ease; }
+.guide-progress i.on { background: var(--plum); }
+.guide .step { font: 300 italic clamp(1.25rem, 1.9vw, 1.6rem)/1.4 var(--serif); color: var(--ink); margin: 0; min-height: 4.2em; display: flex; align-items: center; }
 .guide .nav-row { display: flex; gap: var(--sp-1); align-items: center; }
-.guide .count { margin-left: auto; font-size: .8125rem; }
+.btn[hidden] { display: none; }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:disabled:hover { background: transparent; color: var(--ink); }
+.btn.ghost:disabled:hover { color: var(--ink-mid); }
 
 /* Cards on the landing page */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); }
@@ -169,6 +181,9 @@ ol.sources li { margin-bottom: .35rem; }
   .split, .cards { grid-template-columns: 1fr; }
   .nav .container { gap: var(--sp-2); }
   .timeline-row { grid-template-columns: 1fr; gap: 0; }
+  .guide-inner { grid-template-columns: 1fr; gap: var(--sp-2); }
+  .guide .step { min-height: 0; }
+  .guide.active .count { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
