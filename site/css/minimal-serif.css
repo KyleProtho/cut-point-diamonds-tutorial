@@ -75,6 +75,9 @@ hr { border: 0; border-top: var(--hairline) solid var(--rule); margin: var(--sp-
 .tag.assumption { border-color: var(--series-flag); }
 .tag.proposed { border-color: var(--series-diamonds); }
 
+.equation { font: 400 clamp(1.05rem, 1.5vw, 1.3rem)/1.5 var(--serif); color: var(--ink); border-left: 3px solid var(--rule); padding: .4rem 0 .4rem var(--sp-3); margin: var(--sp-3) 0; }
+.equation b { font-weight: 500; color: var(--plum); }
+
 /* Figures */
 figure { margin: 0; }
 .chart { width: 100%; }

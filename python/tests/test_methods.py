@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cutpoints import (apply_guardrail, diamond_for, diamond_thresholds,  # noqa: E402
+from cutpoints import (apply_guardrail, estimate_model_impact, diamond_for, diamond_thresholds,  # noqa: E402
                        mean_resample_cutpoints, overall_diamond, payment_addon,
                        pool_cutpoints, simulate_scores, star_for, star_pipeline,
                        tukey_trim, ward_cutpoints)
@@ -111,3 +111,15 @@ def test_pool_treatments():
     assert run("adjusted", 0) == pytest.approx(run("unadjusted"))
     with pytest.raises(ValueError):
         run("other")
+
+
+def test_estimate_model_impact_recovers_beta():
+    rng = np.random.default_rng(3)
+    n = 2000
+    cb = 92 - rng.gamma(3, 4, n)
+    sb = rng.normal(80, 2, n)
+    m = rng.integers(0, 2, n)
+    y = 5 + 0.9 * cb + 0.1 * sb + 2.5 * m + rng.normal(0, 1, n)
+    beta, se = estimate_model_impact(y, m, cb, sb)
+    assert abs(beta - 2.5) < 3 * se
+    assert 0 < se < 0.2

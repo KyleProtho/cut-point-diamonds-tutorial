@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from cutpoints import (apply_guardrail, diamond_thresholds, mean_resample_cutpoints,
+from cutpoints import (apply_guardrail, estimate_model_impact, diamond_thresholds, mean_resample_cutpoints,
                        overall_diamond, payment_addon, simulate_scores, tukey_trim,
                        ward_cutpoints)
 
@@ -103,9 +103,22 @@ def main():
     pay_in = [3.2, 4.1, 3.8, 2.9, 4.6]
     payment = {"ratings": pay_in, "expected": lst(payment_addon(pay_in))}
 
+    rng = np.random.default_rng(2029)
+    n = 400
+    state = rng.integers(0, 40, n)
+    s_eff = rng.normal(0, 2.5, 40)
+    cb = r(92 + s_eff[state] - rng.gamma(3, 4, n))
+    sb = np.array([cb[state == j].mean() if np.any(state == j) else 80.0 for j in range(40)])[state]
+    sb = r(sb)
+    m = (state < 12).astype(int)
+    y = r(5 + 0.9 * cb + 0.1 * sb + 2.5 * m + rng.normal(0, 2, n))
+    beta, se = estimate_model_impact(y, m, cb, sb)
+    regression = {"score": lst(y, DECIMALS), "in_model": [int(v) for v in m], "contract_base": lst(cb, DECIMALS),
+                  "state_base": lst(sb, DECIMALS), "expected": {"beta": round(beta, 6), "se": round(se, 6)}}
+
     out = ROOT / "tests/fixtures/fixtures.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"stars": cases, "overall": overall, "payment": payment}))
+    out.write_text(json.dumps({"stars": cases, "overall": overall, "payment": payment, "regression": regression}))
     print("deck cut points:", np.round(cases[0]["expected"]["resample_mean"], 2))
 
 
