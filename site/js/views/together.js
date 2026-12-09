@@ -216,8 +216,7 @@ export function renderTogether(root) {
     // cut point comparison (dot plot, one row per treatment)
     const h2 = $("#t-cuts");
     const c2 = makeChart(h2, { width: 1100, height: 230, margin: { t: 28, r: 16, b: 48, l: 260 }, label: "National cut points by treatment" });
-    const all = Object.values(res).flat();
-    const x2 = scale(Math.floor(Math.min(...all) - 3), Math.ceil(Math.max(...all) + 3), 0, c2.w);
+    const x2 = scale(50, 100, 0, c2.w); // fixed so the axis stays put as parameters change
     axisX(c2, x2, { label: "Cut point" });
     const band = c2.h / 3;
     [1, 2, 3, 4].forEach((k, j) => el("text", { x: x2(res.adjusted[j]), y: -12, "text-anchor": "middle", class: "value" }, c2.g, `${k + 1}★`));
