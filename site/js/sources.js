@@ -1,0 +1,27 @@
+// References, numbered as in the deck stars-diamond-cut-points.pptx (Dec 8, 2026).
+export const SOURCES = {
+ "1": "<a href=\"https://www.federalregister.gov/documents/2026/11/25/2026-23960/medicare-program-contract-year-2028-policy-and-technical-changes-to-the-medicare-advantage-program\" target=\"_blank\" rel=\"noopener\">CMS, CY2028 MA/Part D proposed rule CMS-4214-P2, 91 FR 76314 (Nov 25, 2026), incl. sec. VIII ADVaNCE MA</a>",
+ "2": "<a href=\"https://www.govinfo.gov/content/pkg/FR-2026-11-25/pdf/2026-23960.pdf\" target=\"_blank\" rel=\"noopener\">Same rule, official PDF (FR Doc. 2026-23960), GovInfo</a>",
+ "3": "<a href=\"https://www.cms.gov/priorities/innovation/innovation-models/advance-ma\" target=\"_blank\" rel=\"noopener\">CMS Innovation Center, ADVaNCE MA Model page</a>",
+ "4": "<a href=\"https://www.cms.gov/newsroom/fact-sheets/contract-year-2028-policy-technical-changes-medicare-advantage-program-medicare-prescription-drug\" target=\"_blank\" rel=\"noopener\">CMS fact sheet, CY2028 Policy and Technical Changes (CMS-4214-P2)</a>",
+ "5": "<a href=\"https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-D/section-422.162\" target=\"_blank\" rel=\"noopener\">42 CFR 422.162 (definitions: clustering, mean resampling, guardrail), eCFR</a>",
+ "6": "<a href=\"https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-D/section-423.186\" target=\"_blank\" rel=\"noopener\">42 CFR 423.186 (Part D cut points and guardrails), eCFR</a>",
+ "7": "<a href=\"https://www.law.cornell.edu/cfr/text/42/422.166\" target=\"_blank\" rel=\"noopener\">42 CFR 422.166 (calculation of Star Ratings), LII / Cornell</a>",
+ "8": "<a href=\"https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf\" target=\"_blank\" rel=\"noopener\">CMS, 2027 Star Ratings Technical Notes</a>",
+ "9": "<a href=\"https://www.cms.gov/files/document/2026-star-ratings-technical-notes.pdf\" target=\"_blank\" rel=\"noopener\">CMS, 2026 Star Ratings Technical Notes</a>",
+ "10": "<a href=\"https://www.cms.gov/files/document/2025-star-ratings-technical-notes.pdf\" target=\"_blank\" rel=\"noopener\">CMS, 2025 Star Ratings Technical Notes (fold assignment, seed)</a>",
+ "11": "<a href=\"https://www.cms.gov/files/document/2024-star-ratings-technical-notes.pdf\" target=\"_blank\" rel=\"noopener\">CMS, 2024 Star Ratings Technical Notes (CAHPS star rules)</a>",
+ "12": "<a href=\"https://www.federalregister.gov/documents/2023/04/12/2023-07115/medicare-program-contract-year-2024-policy-and-technical-changes-to-the-medicare-advantage-program\" target=\"_blank\" rel=\"noopener\">CMS, CY2024 MA/Part D final rule, 88 FR (Apr 12, 2023): Tukey start, 60% rule removal</a>",
+ "13": "<a href=\"https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_23-cv-03902/pdf/USCOURTS-dcd-1_23-cv-03902-0.pdf\" target=\"_blank\" rel=\"noopener\">SCAN Health Plan v. HHS, D.D.C. No. 1:23-cv-03902, memorandum opinion</a>",
+ "14": "<a href=\"https://www.wakely.com/sites/default/files/files/content/cut-point-summary-2024-star-rating-cut-point-changes.pdf\" target=\"_blank\" rel=\"noopener\">Wakely, 2024 Star Rating Cut Point Changes</a>",
+ "15": "<a href=\"https://www.healthcarelabyrinth.com/cms-proposes-a-second-overhaul-of-medicare-advantage-stars/\" target=\"_blank\" rel=\"noopener\">M. Ryan, The Healthcare Labyrinth, \"CMS proposes a second overhaul of Medicare Advantage Stars\"</a>",
+ "16": "<a href=\"https://paragoninstitute.org/paragon-prognosis/an-incubator-for-the-next-generation-of-medicare-advantage-cmmis-first-ever-mandatory-model-and-a-star-ratings-overhaul/\" target=\"_blank\" rel=\"noopener\">B. Vabson, Paragon Health Institute, \"An incubator for the next generation of MA\"</a>",
+ "17": "<a href=\"https://www.lexology.com/library/detail.aspx?g=3d2c39a1-70fc-4c40-aac2-8ac179ffbbca\" target=\"_blank\" rel=\"noopener\">Lexology, summary of CY2028 proposed rule and ADVaNCE MA</a>",
+ "18": "<a href=\"https://www.onhealthcare.tech/p/inside-medicares-proposed-2028-rule\" target=\"_blank\" rel=\"noopener\">OnHealthcare.tech, \"Inside Medicare's proposed 2028 rule\"</a>",
+ "19": "<a href=\"https://www.risehealth.org/insights-articles/article/star-ratings-measure-set-shrinks-cut-point-strategy/\" target=\"_blank\" rel=\"noopener\">Rise Health, \"Star Ratings measure set shrinks; cut point strategy\"</a>",
+ "20": "<a href=\"https://www.pelica.com/blog/2027-medicare-star-ratings-changes\" target=\"_blank\" rel=\"noopener\">Pelica, \"2027 Medicare Star Ratings changes\"</a>",
+ "21": "<a href=\"https://thefederalregister.org/documents/2026-23960/medicare-program-contract-year-2028-policy-and-technical-changes-to-the-medicare-advantage-program-medicare-prescription\" target=\"_blank\" rel=\"noopener\">CMS-4214-P2 full-text mirror, thefederalregister.org</a>",
+ "22": "<a href=\"https://blog.medisolv.com/articles/2030-medicare-advantage-star-ratings-cms-proposed-rule\" target=\"_blank\" rel=\"noopener\">Medisolv, \"2030 Medicare Advantage Star Ratings: CMS proposed rule\"</a>",
+ "23": "<a href=\"https://www.risehealth.org/insights-articles/article/star-ratings-and-tukey-s-disappearing-act/\" target=\"_blank\" rel=\"noopener\">Rise Health, \"Star Ratings and Tukey's disappearing act\"</a>",
+ "24": "<a href=\"https://www.risehealth.org/insights-articles/article/cy2028-second-proposed-rule-star-ratings-advance-ma/\" target=\"_blank\" rel=\"noopener\">Rise Health, \"CY2028 second proposed rule: Star Ratings and ADVaNCE MA\"</a>"
+};
