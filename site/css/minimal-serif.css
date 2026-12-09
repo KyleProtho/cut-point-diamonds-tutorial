@@ -155,7 +155,7 @@ details.table-view[open] summary { margin-bottom: var(--sp-2); }
 /* Cards on the landing page */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); }
 .card { border-top: var(--hairline) solid var(--rule); padding: var(--sp-3) 0 0; display: grid; gap: var(--sp-2); align-content: start; }
-.card .num { font: 300 italic 2.25rem/1 var(--serif); color: var(--ink); }
+.card .num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ink); color: var(--bg); font: 500 .875rem/1 var(--sans); font-variant-numeric: lining-nums; }
 .card a.more { justify-self: start; font: 500 .75rem var(--sans); letter-spacing: .06em; text-transform: uppercase; }
 
 /* Sources */

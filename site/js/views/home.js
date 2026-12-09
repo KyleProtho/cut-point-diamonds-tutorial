@@ -9,9 +9,9 @@ export function renderHome(root) {
   </section>
   <section class="container section" style="padding-top:var(--sp-4)">
     <div class="cards">
-      <article class="card"><span class="num">i</span><h3>Star cut points today</h3><p>Tukey outlier deletion, clustering, mean resampling and the guardrail, one step at a time.</p><a class="more" href="#/stars">Open view 1</a></article>
-      <article class="card"><span class="num">ii</span><h3>Diamond Ratings, proposed</h3><p>A new rated unit, 0.1-step ratings, a rescaled overall score and payment by rank in the state.</p><a class="more" href="#/diamonds">Open view 2</a></article>
-      <article class="card"><span class="num">iii</span><h3>The two together</h3><p>Why model contracts would stay in the national cut point pool, adjusted, and when each change would start.</p><a class="more" href="#/together">Open view 3</a></article>
+      <article class="card"><span class="num" aria-hidden="true">1</span><h3>Star cut points today</h3><p>Tukey outlier deletion, clustering, mean resampling and the guardrail, one step at a time.</p><a class="more" href="#/stars">Open view 1</a></article>
+      <article class="card"><span class="num" aria-hidden="true">2</span><h3>Diamond Ratings, proposed</h3><p>A new rated unit, 0.1-step ratings, a rescaled overall score and payment by rank in the state.</p><a class="more" href="#/diamonds">Open view 2</a></article>
+      <article class="card"><span class="num" aria-hidden="true">3</span><h3>The two together</h3><p>Why model contracts would stay in the national cut point pool, adjusted, and when each change would start.</p><a class="more" href="#/together">Open view 3</a></article>
     </div>
     <div class="block split">
       <div class="prose">
